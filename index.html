@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Spain family trip</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10172b);--ink:light-dark(#14204a,#edf0fb);--soft:light-dark(#55608a,#a9b3d6);--line:light-dark(#d9dff2,#2b3659);--tint:light-dark(#eef2ff,#1a2444);--blue:#1b3fae;--link:light-dark(#1b3fae,#9db6ff);--hot:light-dark(#d9480f,#ff8a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}
+h1,h2,.num{font-family:Gabarito,Figtree,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+.b{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.b.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.b.bad{color:var(--hot)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--blue);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:60px}
+.top h1{margin:0;font-size:24px;line-height:1.05;flex:1}
+.tabs{background:var(--blue);display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;border-radius:10px;min-width:62px;min-height:56px;padding:5px 10px;background:#ffffff24;color:#fff;font-size:14px;font-weight:600;line-height:1.1}
+.tabs button .num{display:block;font-size:23px}
+.tabs button[aria-selected=true]{background:#fff;color:#1b3fae}
+</style>
+<header class="top"><h1>Spain family trip</h1><button class="b" id="share" style="color:#1b3fae;background:#fff;border-color:#fff" type="button" hidden>Copy invite link</button></header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Trip days"></nav>
+<style>
+main{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);min-height:0}
+#side{overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 90px}
+#mapbox{position:relative;isolation:isolate}
+#map{position:absolute;inset:0;background:light-dark(#aad3df,#1c2f45);font:inherit}
+#mapbtn{position:absolute;right:12px;top:12px;z-index:900;box-shadow:0 2px 8px #0004}
+#side h2{margin:0;font-size:27px;line-height:1.1}
+.sum{margin:6px 0 14px;color:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:36px minmax(0,1fr) 44px;gap:10px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+#list li.on{background:var(--tint);box-shadow:-16px 0 var(--tint),16px 0 var(--tint)}
+.pin{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:700 15px Gabarito,sans-serif;border:2px solid #fff}
+.pin.move{background:#4b5470;border-radius:9px}.pin.food{background:#a8245c}.pin.stay{background:#0b7a75}
+.pin.none{background:transparent;color:var(--soft);border:2px dashed var(--line)}
+.leaflet-marker-icon .pin{box-shadow:0 2px 6px #0007}
+.leaflet-marker-icon.on .pin{background:#d9480f;transform:scale(1.25)}
+.it{all:unset;cursor:pointer;display:block;width:100%}
+.it:focus-visible{outline:3px solid var(--hot)}
+.it b{display:block;font-weight:600;font-size:17px;line-height:1.25}
+.t{font-weight:600;color:var(--link);font-size:15px}.t.odd{color:var(--hot)}
+.note{color:var(--soft);font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
+.acts{display:flex;gap:18px;font-size:15px;font-weight:600}
+.acts a,.acts button{color:var(--link);background:none;border:0;padding:10px 0 4px;text-decoration:none;min-height:40px}
+.grip{border:0;background:none;width:44px;height:44px;color:var(--soft);touch-action:none;cursor:grab;padding:0}
+.sortable-ghost{opacity:.35}
+form label{display:block;font-weight:600;font-size:15px;margin:14px 0 4px}
+form input,form select,form textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.find{display:flex;gap:8px}.find .b{flex:none}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+#hits button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:var(--tint);padding:10px 12px;min-height:48px}
+#hits small{display:block;color:var(--soft);font-size:14px}
+.todo label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:13px 0;border-top:1px solid var(--line);cursor:pointer}
+.todo input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--blue)}
+.todo b{font-weight:600}.todo .done b{text-decoration:line-through;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2000;background:#14204a;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px);min-height:52px;border:1px solid #ffffff40}
+#toast button{border:0;background:#fff;color:#14204a;border-radius:8px;min-height:40px;padding:0 14px;font-weight:700}
+.dark .leaflet-tile-pane{filter:brightness(.72) saturate(.7)}
+.leaflet-tile-pane{filter:saturate(.8)}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:38% minmax(0,1fr)}#mapbox{order:-1}main.full{grid-template-rows:0 minmax(0,1fr)}.top h1{font-size:21px}#side h2{font-size:24px}}
+</style>
+<main id="main">
+<section id="side" aria-live="polite"><p class="sum">Loading the trip…</p></section>
+<section id="mapbox" aria-label="Map"><div id="map"></div><button id="mapbtn" class="b" type="button">Whole route</button></section>
+</main>
+<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+<script src="vendor/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="vendor/Sortable.min.js"></script>
+<script>{
+const $=s=>document.querySelector(s), side=$('#side');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ok=v=>typeof v==='number'&&isFinite(v);
+const TYPES={sight:'Sight',food:'Food',move:'Transport',stay:'Hotel or apartment'};
+let db=null,loaded=false,failed='';
+let days=[],spots=[],todos=[],day='',sel='',form=null,whole=false,drag=false;
+try{day=localStorage.day||''}catch{}
+
+/* ---------- map ---------- */
+const map=L.map('map',{minZoom:3,maxZoom:19,zoomControl:false,worldCopyJump:true}).setView([37.2,-4.2],8);
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
+const theme=()=>document.documentElement.classList.toggle('dark',(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark');
+new MutationObserver(theme).observe(document.documentElement,{attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);theme();
+const marks=L.layerGroup().addTo(map);let formPin=null;
+const ofDay=d=>spots.filter(s=>s.day===d).sort((a,b)=>a.ord-b.ord||(a.id<b.id?-1:1));
+const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+function fit(){
+  let p=ofDay(day).filter(s=>ok(s.lat)&&ok(s.lng)); if(!p.length)return;
+  if(!whole){const q=p.filter(s=>s.type!=='move'),r=q.length?q:p,c=[med(r.map(s=>s.lat)),med(r.map(s=>s.lng))];
+    const near=r.filter(s=>map.distance(c,[s.lat,s.lng])<9000);if(q.length&&near.length)p=near}
+  map.fitBounds(p.map(s=>[s.lat,s.lng]),{padding:[44,44],maxZoom:p.length>1?17:p[0].type==='move'?12:16,animate:false});
+}
+function draw(){
+  marks.clearLayers(); const its=ofDay(day);
+  const pts=its.map((s,i)=>({...s,n:i+1})).filter(s=>ok(s.lat)&&ok(s.lng));
+  L.polyline(pts.map(s=>[s.lat,s.lng]),{color:'#d9480f',weight:3,opacity:.75,dashArray:'2 8',lineCap:'round'}).addTo(marks);
+  for(const s of pts)L.marker([s.lat,s.lng],{title:s.title,alt:s.title,zIndexOffset:s.id===sel?1000:0,icon:L.divIcon({className:s.id===sel?'on':'',iconSize:[32,32],html:`<div class="pin ${s.type in TYPES?s.type:''}">${s.n}</div>`})}).on('click',()=>{if(!form)pick(s.id,true)}).addTo(marks);
+  if(formPin){formPin.remove();formPin=null}
+  if(form&&ok(form.lat)&&ok(form.lng)){formPin=L.marker([form.lat,form.lng],{draggable:true,zIndexOffset:2000,icon:L.divIcon({className:'on',iconSize:[32,32],html:'<div class="pin">+</div>'})}).addTo(map);
+    formPin.on('dragend',()=>{const p=formPin.getLatLng();form.lat=p.lat;form.lng=p.lng;where()})}
+}
+map.on('click',e=>{if(!form)return;keep();form.lat=e.latlng.lat;form.lng=e.latlng.lng;draw();where()});
+$('#mapbtn').onclick=()=>{whole=!whole;$('#mapbtn').textContent=whole?'Main area':'Whole route';fit()};
+new ResizeObserver(()=>map.invalidateSize()).observe($('#map'));
+
+/* ---------- saving ---------- */
+let tt;
+function toast(msg,undo){const t=$('#toast');t.hidden=false;t.firstElementChild.textContent=msg;const b=t.lastElementChild;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?8000:5000)}
+async function save(f){
+  if(!db){toast('Not connected, so nothing was saved. Reload and try again.');return false}
+  try{await f();return true}catch(e){toast('That did not save. Check your connection and try again.');render();return false}
+}
+const doc=(c,id)=>db.doc(c+'/'+id), bare=({id,...d})=>d;
+const patch=(id,d)=>save(()=>doc('spots',id).update(d));
+const newId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const endOrd=d=>{const a=ofDay(d);return a.length?a[a.length-1].ord+100:100};
+function slot(d,time,skip){const a=ofDay(d).filter(s=>s.id!==skip);if(!time)return a.length?a[a.length-1].ord+100:100;
+  let i=a.findIndex(s=>s.time&&s.time>time);if(i<0)return a.length?a[a.length-1].ord+100:100;return i?(a[i-1].ord+a[i].ord)/2:a[0].ord-100}
+
+/* ---------- views ---------- */
+const clock=t=>{if(!/^\d\d:\d\d$/.test(t||''))return '';const[h,m]=t.split(':');return `${h%12||12}:${m} ${h<12?'AM':'PM'}`};
+function tabs(){
+  const all=[...days.map(d=>{const x=new Date(d.id+'T12:00');return[d.id,x.toLocaleDateString('en',{weekday:'short'}),x.getDate()]}),['todo','To do',todos.filter(t=>!t.done).length]];
+  $('#tabs').innerHTML=all.map(([id,a,n])=>`<button role="tab" id="tab-${esc(id)}" data-d="${esc(id)}" aria-selected="${id===day}">${esc(a)}<span class="num">${esc(n)}</span></button>`).join('');
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;go(b.dataset.d)};
+function go(d){day=d;sel='';form=null;whole=false;$('#mapbtn').textContent='Whole route';try{localStorage.day=d}catch{}render();side.scrollTop=0;fit();document.querySelector('#tabs [aria-selected=true]')?.scrollIntoView({inline:'center',block:'nearest'})}
+function render(){
+  if(drag)return; 
+  if(!loaded){side.innerHTML=`<p class="sum">${esc(failed||'Loading the trip…')}</p>`;return}
+  tabs();$('#main').classList.toggle('full',day==='todo');
+  if(form)return draw();
+  if(day==='todo')return todoView();
+  const d=days.find(x=>x.id===day)||{},its=ofDay(day),y=side.scrollTop;let last='';
+  side.innerHTML=`<h2>${esc(d.title)}</h2><p class="sum">${esc(d.sum)}</p><div class="row"><button class="b go" id="add" type="button">Add a spot</button>${its.length>1?'<button class="b" id="bytime" type="button">Sort by time</button>':''}</div>
+  <ol id="list">${its.map((s,i)=>{const odd=s.time&&last&&s.time<last;if(s.time)last=s.time;const on=s.id===sel,q=s.q||(ok(s.lat)?s.lat+','+s.lng:s.title);
+    return `<li data-id="${esc(s.id)}" class="${on?'on':''}"><span class="pin ${ok(s.lat)?(s.type in TYPES?s.type:''):'none'}">${i+1}</span><div><button class="it" type="button" aria-expanded="${on}">${s.time?`<span class="t${odd?' odd':''}">${clock(s.time)}${odd?', earlier than the stop above':''}</span>`:''}<b>${esc(s.title)}</b></button>${s.note?`<div class="note">${esc(s.note)}</div>`:''}${on?`<div class="acts"><button type="button" data-a="edit">Edit or move</button><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Google Maps</a><button type="button" data-a="del">Delete</button></div>`:''}</div><button class="grip" type="button" aria-label="Drag to reorder ${esc(s.title)}, or press up or down arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="7" cy="4" r="1.7"/><circle cx="13" cy="4" r="1.7"/><circle cx="7" cy="10" r="1.7"/><circle cx="13" cy="10" r="1.7"/><circle cx="7" cy="16" r="1.7"/><circle cx="13" cy="16" r="1.7"/></svg></button></li>`}).join('')}</ol>${its.length?'':'<p class="sum">Nothing planned yet. Add the first spot.</p>'}`;
+  side.scrollTop=y;
+  $('#add').onclick=()=>edit({day,type:'sight',title:'',time:'',note:''});
+  if($('#bytime'))$('#bytime').onclick=byTime;
+  Sortable.create($('#list'),{handle:'.grip',animation:150,onStart:()=>drag=true,onEnd:e=>{drag=false;place(e.item.dataset.id,e.newIndex)}});
+  draw();
+}
+function pick(id,scroll){sel=sel===id&&!scroll?'':id;render();const s=spots.find(x=>x.id===sel);if(!s)return;if(ok(s.lat)){map.setView([s.lat,s.lng],Math.max(map.getZoom(),16))}if(scroll)side.querySelector('li.on')?.scrollIntoView({block:'center'})}
+side.addEventListener('click',e=>{const li=e.target.closest('#list li');if(!li)return;const id=li.dataset.id,a=e.target.closest('[data-a]')?.dataset.a;
+  if(a==='edit')edit(spots.find(s=>s.id===id));else if(a==='del')del(id);else if(e.target.closest('.it,.pin'))pick(id)});
+side.addEventListener('keydown',e=>{if(!e.target.matches('.grip')||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const id=e.target.closest('li').dataset.id,i=ofDay(day).findIndex(s=>s.id===id),n=i+(e.key==='ArrowUp'?-1:1);if(n<0||n>=ofDay(day).length)return;place(id,n);side.querySelector(`li[data-id="${CSS.escape(id)}"] .grip`)?.focus()});
+function place(id,n){
+  const s=spots.find(x=>x.id===id),a=ofDay(day).filter(x=>x.id!==id),old=s.ord;
+  if(ofDay(day).indexOf(s)===n)return render();
+  s.ord=!a.length?100:n<=0?a[0].ord-100:n>=a.length?a[a.length-1].ord+100:(a[n-1].ord+a[n].ord)/2;
+  const v=s.ord;render();patch(id,{ord:v}).then(r=>{if(r)toast('Order changed',()=>patch(id,{ord:old}));else{s.ord=old;render()}});
+}
+async function byTime(){
+  const a=ofDay(day),k=new Map;let t='';for(const s of a){t=s.time||t;k.set(s.id,t)}
+  const b=a.slice().sort((x,y)=>k.get(x.id)<k.get(y.id)?-1:k.get(x.id)>k.get(y.id)?1:0),old=a.map(s=>[s.id,s.ord]);
+  for(const[i,s]of b.entries())if(s.ord!==(i+1)*100&&!await patch(s.id,{ord:(i+1)*100}))return;
+  toast('Sorted by time',async()=>{for(const[i,o]of old)await patch(i,{ord:o})});
+}
+async function del(id){const s=spots.find(x=>x.id===id);if(await save(()=>doc('spots',id).delete()))toast('Deleted '+s.title,()=>save(()=>doc('spots',id).set(bare(s))))}
+
+/* ---------- add and edit ---------- */
+function keep(){if(!form||!$('#f'))return;for(const k of['title','time','note','day','type'])form[k]=$('#f-'+k).value;form.find=$('#f-find').value}
+function where(){const w=$('#where');if(w)w.textContent=ok(form.lat)?'Pinned. Drag the orange pin, or tap the map, to adjust it.':'No pin yet. Find the place above, or tap the map.'}
+function edit(s){
+  form={...s};side.innerHTML=`<h2>${s.id?'Edit spot':'Add a spot'}</h2><form id="f" autocomplete="off">
+  <label for="f-find">Find a place</label><div class="find"><input id="f-find" placeholder="Name, or a Google Maps link"><button class="b" id="look" type="button">Find</button></div><div id="hits"></div><p class="hint" id="where" role="status"></p>
+  <label for="f-title">Name</label><input id="f-title" maxlength="120" required>
+  <div class="two"><div><label for="f-day">Day</label><select id="f-day">${days.map(d=>`<option value="${esc(d.id)}">${esc(new Date(d.id+'T12:00').toLocaleDateString('en',{weekday:'short',month:'short',day:'numeric'}))}</option>`).join('')}</select></div><div><label for="f-time">Time</label><input id="f-time" type="time"></div></div>
+  <label for="f-type">Kind</label><select id="f-type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+  <label for="f-note">Notes</label><textarea id="f-note" rows="4" maxlength="1500"></textarea>
+  <div class="row" style="margin-top:16px"><button class="b go" id="ok" type="submit">Save</button><button class="b" id="no" type="button">Cancel</button></div></form>`;
+  for(const k of['title','time','note','day','type'])$('#f-'+k).value=s[k]||'';$('#f-find').value=s.find||'';
+  side.scrollTop=0;where();draw();if(ok(form.lat))map.setView([form.lat,form.lng],Math.max(map.getZoom(),16));
+  $('#no').onclick=()=>{form=null;render()};
+  $('#look').onclick=look;$('#f-find').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();look()}};
+  $('#f').oninput=keep;
+  $('#f').onsubmit=async e=>{e.preventDefault();keep();const{id,find,...d}=form;d.title=d.title.trim();if(!d.title)return $('#f-title').focus();
+    for(const k in d)if(d[k]===undefined)delete d[k];
+    const was=spots.find(x=>x.id===id),nid=id||newId();
+    if(!was||was.day!==d.day||(was.time!==d.time&&d.time))d.ord=slot(d.day,d.time,id);
+    $('#ok').disabled=true;$('#ok').textContent='Saving…';
+    if(await save(()=>doc('spots',nid).set(d))){const o=was&&bare(was);form=null;if(day!==d.day){go(d.day)}sel=nid;render();
+      toast(was?'Saved':'Added '+d.title,()=>save(()=>was?doc('spots',nid).set(o):doc('spots',nid).delete()))}
+    else if($('#ok')){$('#ok').disabled=false;$('#ok').textContent='Save'}};
+}
+function setPlace(p){keep();if(p.name)form.title=p.name;if(p.type in TYPES)form.type=p.type;if(p.note&&!form.note)form.note=p.note;form.lat=p.lat;form.lng=p.lng;if(p.name)form.q=[p.name,p.area].filter(Boolean).join(', ');else delete form.q;$('#hits').innerHTML='';for(const k of['title','type','note'])$('#f-'+k).value=form[k]||'';draw();where();map.setView([p.lat,p.lng],17)}
+function fromLink(t){
+  let m=t.match(/!3d(-?\d+\.?\d*)!4d(-?\d+\.?\d*)/)||t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/[?&](?:q|query|ll)=(-?\d+\.\d+)(?:,|%2C)\+?(-?\d+\.\d+)/i)||t.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
+  if(!m)return null;let n=t.match(/\/place\/([^/@]+)/);try{n=n?decodeURIComponent(n[1].replace(/\+/g,' ')):''}catch{n=''}return{lat:+m[1],lng:+m[2],name:n}}
+let busy=false;
+async function look(){
+  const t=$('#f-find').value.trim(),h=$('#hits');if(!t||busy)return;
+  const p=fromLink(t);if(p)return setPlace(p);
+  if(/^https?:/i.test(t)){h.innerHTML='<p class="hint">Short links hide the location. Open the link, copy the long address from the browser, and paste that. Or type the place name.</p>';return}
+  busy=true;$('#look').disabled=true;h.innerHTML='<p class="hint">Looking…</p>';const f=form;
+  try{
+    const v=map.getBounds();
+    const res=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:t,format:'jsonv2',limit:5,'accept-language':'en,es',viewbox:[v.getWest(),v.getNorth(),v.getEast(),v.getSouth()].join()}));
+    if(!res.ok)throw{code:res.status===429?'rate_limited':'none'};const r=await res.json();
+    if(form!==f)return;const kind=x=>/restaurant|cafe|bar|pub|fast_food|marketplace|ice_cream/.test(x.type)?'food':/hotel|hostel|apartment|guest_house/.test(x.type)?'stay':/station|aerodrome|terminal|bus_stop/.test(x.type)||x.category==='railway'?'move':'sight';
+    const a=(Array.isArray(r)?r:[]).map(x=>{const n=String(x.display_name||'').split(', ');return{name:String(x.name||n[0]).slice(0,120),area:n.slice(1,4).join(', ').slice(0,120),lat:+x.lat,lng:+x.lon,type:kind(x)}}).filter(x=>x.name&&ok(x.lat)&&ok(x.lng));
+    h.innerHTML=a.length?a.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}<small>${esc(x.area)}</small></button>`).join('')+'<p class="hint">Results from OpenStreetMap.</p>':'<p class="hint">No match. Try the full name with the city, paste a Google Maps link, or tap the map.</p>';
+    h.onclick=e=>{const b=e.target.closest('[data-i]');if(b)setPlace(a[b.dataset.i])};
+  }catch(e){if(form===f)h.innerHTML=`<p class="hint">${e?.code==='rate_limited'?'Search is busy. Wait a minute and try again.':'Search did not work just now. Paste a Google Maps link, or tap the map to place the pin.'}</p>`}
+  finally{busy=false;if($('#look'))$('#look').disabled=false}
+}
+
+/* ---------- checklist ---------- */
+function todoView(){
+  const a=todos.slice().sort((x,y)=>(x.done-y.done)||x.ord-y.ord),dr=$('#t-new')?.value||'',foc=document.activeElement?.id;
+  side.innerHTML=`<h2>To do before we go</h2><p class="sum">${todos.filter(t=>t.done).length} of ${todos.length} done. Everyone sees the same list.</p><form id="tf" class="find"><input id="t-new" aria-label="New task" placeholder="Add a task" maxlength="200"><button class="b go">Add</button></form><div class="todo" style="margin-top:14px">${a.map(t=>`<label class="${t.done?'done':''}"><input type="checkbox" id="t-${esc(t.id)}" data-t="${esc(t.id)}" ${t.done?'checked':''}><span><b>${esc(t.title)}</b>${t.note?`<span class="note" style="display:block">${esc(t.note)}</span>`:''}</span></label>`).join('')}</div>`;
+  $('#t-new').value=dr;if(foc)document.getElementById(foc)?.focus({preventScroll:true});
+  $('#tf').onsubmit=async e=>{e.preventDefault();const v=$('#t-new').value.trim();if(!v)return;$('#t-new').value='';const o=Math.max(0,...todos.map(t=>t.ord))+100;if(!await save(()=>doc('todos',newId()).set({title:v,note:'',done:false,ord:o})))$('#t-new').value=v};
+  side.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>save(()=>doc('todos',c.dataset.t).update({done:c.checked})).then(r=>{if(!r)c.checked=!c.checked}));
+}
+
+/* ---------- start ---------- */
+const cfg=window.TRIP||{};let code='';
+try{code=localStorage.tripCode||''}catch{}
+const m=location.hash.match(/^#join=([\w-]{16,})$/);
+if(m){code=m[1];try{localStorage.tripCode=code}catch{}history.replaceState(null,'',location.pathname)}
+async function rpc(fn,args){
+  const x=await fetch(cfg.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({code,...args})});
+  if(!x.ok){const e=await x.json().catch(()=>({}));throw Object.assign(new Error(e.message||'failed'),{code:e.code,status:x.status})}
+  return x.status===204?null:x.json();
+}
+let seen='',turn=0,first=true,denied=false;
+async function pull(){
+  if(denied)return;const n=++turn;
+  try{
+    const r=await rpc('trip_load');if(n!==turn||drag)return;const s=JSON.stringify(r);if(s===seen)return;seen=s;
+    const of=k=>r.filter(x=>x.kind===k).map(x=>({...x.data,id:x.id}));
+    days=of('days').sort((a,b)=>a.id<b.id?-1:1);spots=of('spots');todos=of('todos');
+    if(!days.length){failed='No days have been added to this trip yet.';return render()}
+    loaded=true;$('#share').hidden=false;
+    if(first){first=false;const d=new Date,td=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,w=days.some(x=>x.id===td)?td:day;go(w==='todo'||days.some(x=>x.id===w)?w:days[0].id)}
+    else render();
+  }catch(e){if(e.code==='28000'){denied=true;failed='This invite link is not valid. Ask for a new one.'}else failed='The trip could not load. Check your connection. Trying again…';if(!loaded)render()}
+}
+const act=async(fn,a)=>{turn++;await rpc(fn,a);await pull()};
+db={doc(p){const[doc_kind,doc_id]=p.split('/'),a={doc_kind,doc_id};return{update:doc=>act('trip_save',{...a,doc,is_patch:true}),set:doc=>act('trip_save',{...a,doc,is_patch:false}),delete:()=>act('trip_delete',a)}}};
+$('#share').onclick=async()=>{const u=location.origin+location.pathname+'#join='+code;try{await navigator.clipboard.writeText(u);toast('Invite link copied. Anyone who has it can see and edit the trip.')}catch{toast(u)}};
+if(!cfg.url)failed='This site is not connected to its database yet.';
+else if(!code)failed='This trip is private. Open it with the invite link you were sent.';
+if(failed)render();else{pull();setInterval(()=>{if(!document.hidden)pull()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
+}</script>
+</body></html>
